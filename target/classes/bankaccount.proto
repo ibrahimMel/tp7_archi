@@ -1,0 +1,54 @@
+syntax = "proto3";
+
+option java_multiple_files = true;
+option java_package = "ma.formations.multiconnector.web.grpc.stub";
+option java_outer_classname = "BankAccountProto";
+
+message Empty {}
+
+message AccountId {
+  string id = 1;
+}
+
+message Customer {
+  int64 id = 1;
+  string name = 2;
+  string email = 3;
+}
+
+message AccountRequest {
+  double balance = 1;
+  string currency = 2;
+  string type = 3;
+  int64 customerId = 4;
+}
+
+message AccountResponse {
+  string id = 1;
+  double balance = 2;
+  string createdAt = 3;
+  string currency = 4;
+  string type = 5;
+  Customer customer = 6;
+}
+
+message AccountsList {
+  repeated AccountResponse accounts = 1;
+}
+
+message UpdateAccountRequest {
+  string id = 1;
+  AccountRequest account = 2;
+}
+
+message DeleteResponse {
+  bool success = 1;
+}
+
+service BankAccountService {
+  rpc ListAccounts(Empty) returns (AccountsList);
+  rpc GetAccountById(AccountId) returns (AccountResponse);
+  rpc CreateAccount(AccountRequest) returns (AccountResponse);
+  rpc UpdateAccount(UpdateAccountRequest) returns (AccountResponse);
+  rpc DeleteAccount(AccountId) returns (DeleteResponse);
+}

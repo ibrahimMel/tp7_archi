@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bank Service Dashboard</title>
+    <style>
+        :root {
+            --bg: #f8f9ff;
+            --card: rgba(255,255,255,0.86);
+            --card-strong: #ffffff;
+            --accent: #2563eb;
+            --accent-2: #f97316;
+            --text: #0f172a;
+            --muted: #556274;
+            --border: #e5e7eb;
+            --danger: #ef4444;
+            --shadow: 0 18px 40px rgba(15, 23, 42, 0.12);
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: "Inter", system-ui, -apple-system, sans-serif;
+            background: radial-gradient(circle at 20% 20%, rgba(37,99,235,0.13), transparent 34%),
+                        radial-gradient(circle at 75% 0%, rgba(249,115,22,0.13), transparent 28%),
+                        linear-gradient(145deg, #f9fbff, #f1f5ff, #fff6ef);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 32px 28px 48px;
+        }
+        h1 { margin: 0 0 10px; font-size: 30px; letter-spacing: -0.5px; }
+        .sub {
+            color: var(--muted);
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+        .topbar {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+        }
+        .stat {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 12px 16px;
+            min-width: 150px;
+            box-shadow: var(--shadow);
+        }
+        .stat .label { color: var(--muted); font-size: 13px; }
+        .stat .value { font-size: 22px; font-weight: 800; }
+        .stat .chip {
+            display: inline-block;
+            margin-top: 6px;
+            padding: 4px 8px;
+            font-size: 12px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: rgba(37,99,235,0.08);
+            color: var(--accent);
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 16px;
+            align-items: start;
+        }
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 18px;
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(6px);
+            overflow: hidden;
+            min-width: 0;
+        }
+        .card header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .badge {
+            background: rgba(37,99,235,0.12);
+            color: var(--accent);
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            border: 1px solid rgba(37,99,235,0.35);
+            font-weight: 700;
+        }
+        form {
+            display: grid;
+            gap: 10px;
+        }
+        label { font-size: 13px; color: var(--muted); }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: #f8fafc;
+            color: var(--text);
+            outline: none;
+            transition: border 0.15s ease, box-shadow 0.15s ease;
+        }
+        input:focus, select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(37,99,235,0.12);
+        }
+        button {
+            border: none;
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+            color: #ffffff;
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.15s ease, filter 0.2s ease;
+        }
+        button:hover { transform: translateY(-1px); filter: brightness(1.05); }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+        th, td {
+            padding: 10px 8px;
+            border-bottom: 1px solid var(--border);
+            text-align: left;
+        }
+        th { color: var(--muted); font-weight: 600; }
+        tr:hover td { background: rgba(37,99,235,0.04); }
+        .muted { color: var(--muted); font-size: 13px; }
+        .pill {
+            padding: 4px 8px;
+            border-radius: 999px;
+            font-weight: 600;
+            font-size: 12px;
+            border: 1px solid var(--border);
+        }
+        .danger {
+            background: rgba(248,113,113,0.1);
+            border-color: rgba(248,113,113,0.4);
+            color: var(--danger);
+        }
+        .actions {
+            display: flex;
+            gap: 6px;
+        }
+        #status {
+            margin-top: 12px;
+            font-size: 13px;
+            color: var(--muted);
+        }
+    </style>
+</head>
+<body>
+    <h1>Bank Service Dashboard</h1>
+    <div class="sub">Visualisez vos clients, comptes, et ajoutez-en en un clic.</div>
+    <div class="topbar">
+        <div class="stat">
+            <div class="label">Customers</div>
+            <div class="value" id="stat-customers">-</div>
+            <div class="chip">Active</div>
+        </div>
+        <div class="stat">
+            <div class="label">Accounts</div>
+            <div class="value" id="stat-accounts">-</div>
+            <div class="chip">Live</div>
+        </div>
+        <div class="stat">
+            <div class="label">Status</div>
+            <div class="value">Ready</div>
+            <div class="chip" id="status-chip">API</div>
+        </div>
+    </div>
+    <div class="grid">
+        <div class="card">
+            <header>
+                <div>
+                    <div class="badge">Customers</div>
+                <div class="muted" id="customers-count">Loading...</div>
+            </div>
+            <button onclick="refreshAll()">Refresh</button>
+        </header>
+        <table id="customers-table">
+            <thead>
+            <tr><th>ID</th><th>Name</th><th>Email</th><th>Accounts</th></tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+    <div class="card">
+        <header>
+            <div>
+                <div class="badge">Accounts</div>
+                <div class="muted" id="accounts-count">Loading...</div>
+            </div>
+        </header>
+        <table id="accounts-table">
+            <thead>
+            <tr><th>ID</th><th>Balance</th><th>Currency</th><th>Type</th><th>Customer</th></tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+    <div class="card">
+        <header><div class="badge">Add Customer</div></header>
+        <form id="customer-form" onsubmit="createCustomer(event)">
+            <div>
+                <label>Name</label>
+                <input name="name" required placeholder="Jane Doe">
+            </div>
+            <div>
+                <label>Email</label>
+                <input name="email" type="email" required placeholder="jane@example.com">
+            </div>
+            <button type="submit">Create Customer</button>
+        </form>
+    </div>
+    <div class="card">
+        <header><div class="badge">Add Account</div></header>
+        <form id="account-form" onsubmit="createAccount(event)">
+            <div>
+                <label>Balance</label>
+                <input name="balance" type="number" step="0.01" min="0" required placeholder="2500.00">
+            </div>
+            <div>
+                <label>Currency</label>
+                <select name="currency" required>
+                    <option value="MAD">MAD</option>
+                    <option value="EUR">EUR</option>
+                    <option value="USD">USD</option>
+                </select>
+            </div>
+            <div>
+                <label>Type</label>
+                <select name="type" required>
+                    <option value="CURRENT_ACCOUNT">Current</option>
+                    <option value="SAVING_ACCOUNT">Saving</option>
+                </select>
+            </div>
+            <div>
+                <label>Customer</label>
+                <select name="customerId" id="customer-select" required></select>
+            </div>
+            <button type="submit">Create Account</button>
+        </form>
+    </div>
+</div>
+<div id="status" aria-live="polite"></div>
+
+<script>
+    const customersTableBody = document.querySelector('#customers-table tbody');
+    const accountsTableBody = document.querySelector('#accounts-table tbody');
+    const customerSelect = document.getElementById('customer-select');
+    const statusEl = document.getElementById('status');
+
+    async function api(url, options = {}) {
+        const res = await fetch(url, {
+            headers: { 'Content-Type': 'application/json' },
+            ...options
+        });
+        if (!res.ok) {
+            const text = await res.text();
+            throw new Error(text || res.statusText);
+        }
+        return res.status === 204 ? null : res.json();
+    }
+
+    async function loadCustomers() {
+        const customers = await api('/api/customers');
+        document.getElementById('customers-count').textContent = `${customers.length} customers`;
+        document.getElementById('stat-customers').textContent = customers.length;
+        customersTableBody.innerHTML = customers.map(c => `
+            <tr>
+              <td>${c.id}</td>
+              <td>${c.name}</td>
+              <td>${c.email}</td>
+              <td><span class="pill">${c.accounts ? c.accounts.length : 0}</span></td>
+            </tr>
+        `).join('');
+        customerSelect.innerHTML = customers.map(c => `<option value="${c.id}">${c.name} (#${c.id})</option>`).join('');
+    }
+
+    async function loadAccounts() {
+        const accounts = await api('/api/accounts');
+        document.getElementById('accounts-count').textContent = `${accounts.length} accounts`;
+        document.getElementById('stat-accounts').textContent = accounts.length;
+        accountsTableBody.innerHTML = accounts.map(a => `
+            <tr>
+              <td>${a.id.slice(0,8)}...</td>
+              <td>${a.balance.toFixed(2)}</td>
+              <td>${a.currency}</td>
+              <td>${a.type}</td>
+              <td>${a.customer ? a.customer.name : '-'}</td>
+            </tr>
+        `).join('');
+    }
+
+    async function createCustomer(e) {
+        e.preventDefault();
+        const form = e.target;
+        const payload = {
+            name: form.name.value.trim(),
+            email: form.email.value.trim()
+        };
+        try {
+            await api('/api/customers', { method: 'POST', body: JSON.stringify(payload) });
+            form.reset();
+            setStatus('Customer created');
+            await refreshAll();
+        } catch (err) {
+            setStatus(err.message, true);
+        }
+    }
+
+    async function createAccount(e) {
+        e.preventDefault();
+        const form = e.target;
+        const payload = {
+            balance: parseFloat(form.balance.value),
+            currency: form.currency.value,
+            type: form.type.value,
+            customerId: parseInt(form.customerId.value, 10)
+        };
+        try {
+            await api('/api/accounts', { method: 'POST', body: JSON.stringify(payload) });
+            form.reset();
+            setStatus('Account created');
+            await refreshAll();
+        } catch (err) {
+            setStatus(err.message, true);
+        }
+    }
+
+    async function deleteCustomer(id) {
+        if (!confirm('Delete this customer?')) return;
+        try {
+            await api(`/api/customers/${id}`, { method: 'DELETE' });
+            setStatus('Customer deleted');
+            await refreshAll();
+        } catch (err) {
+            setStatus(err.message, true);
+        }
+    }
+
+    async function deleteAccount(id) {
+        if (!confirm('Delete this account?')) return;
+        try {
+            await api(`/api/accounts/${id}`, { method: 'DELETE' });
+            setStatus('Account deleted');
+            await refreshAll();
+        } catch (err) {
+            setStatus(err.message, true);
+        }
+    }
+
+    async function refreshAll() {
+        try {
+            await Promise.all([loadCustomers(), loadAccounts()]);
+        } catch (err) {
+            setStatus(err.message, true);
+        }
+    }
+
+    function setStatus(msg, isError = false) {
+        statusEl.textContent = msg;
+        statusEl.style.color = isError ? '#f87171' : '#556274';
+        document.getElementById('status-chip').textContent = isError ? 'Error' : 'API';
+        document.getElementById('status-chip').style.background = isError ? 'rgba(239,68,68,0.12)' : 'rgba(37,99,235,0.08)';
+        document.getElementById('status-chip').style.color = isError ? '#ef4444' : 'var(--accent)';
+    }
+
+    refreshAll();
+</script>
+</body>
+</html>
